@@ -78,7 +78,9 @@ const french = {
   'publications.edition.editionsOf': 'Editions de',
 }
 
-async function mountSite(path) {
+// attach: mount in the document, where whether an element is visible is defined
+// (jsdom 31 reports a detached display:none element as visible).
+async function mountSite(path, { attach = false } = {}) {
   await loadEntities(PUBLICATION_ENTITIES)
   const pkg = useDataPackage()
   await Promise.all(['en', 'fr', 'ar'].flatMap((code) => [pkg.loadTranslations('publications', code), pkg.loadTranslations('countries', code)]))
@@ -87,7 +89,7 @@ async function mountSite(path) {
   await router.push(path)
   await router.isReady()
   const App = { components: { PublicationsShell }, template: '<PublicationsShell><router-view /></PublicationsShell>' }
-  const wrapper = mount(App, { global: { plugins: [i18n, router] } })
+  const wrapper = mount(App, { global: { plugins: [i18n, router] }, ...(attach ? { attachTo: document.body } : {}) })
   await settle(() => true, 2)
   return { wrapper, router }
 }
@@ -263,7 +265,7 @@ describe('the Publications pages', () => {
   })
 
   it('draws a book’s page: its languages, its current version, its editions', async () => {
-    const { wrapper } = await mountSite('/publication/pub-trail')
+    const { wrapper } = await mountSite('/publication/pub-trail', { attach: true })
     await settle(() => wrapper.find('.mwnf-books-edition').exists())
     expect(wrapper.find('.mwnf-books-publication__header').text()).toBe('TRAVEL BOOKS, English version')
     expect(wrapper.find('.mwnf-books-publication__versions').text()).toContain('This title is available in:')
