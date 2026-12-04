@@ -36,7 +36,22 @@
         "language": "en"
       }
     ],
-    "texts": null
+    "texts": null,
+    "display": {
+      "title": "An Architecture of Light",
+      "subtitle": "Islamic Art in Algeria",
+      "about": "An Architecture of Light is the most recent title.  \n  \nIt can be enjoyed as an *armchair guide*.",
+      "more_about": "Five itineraries.",
+      "note": null,
+      "authors": "Farida Benouis, Houria Chérid",
+      "photographers": "Kamredine Nasser Medjkane",
+      "editors": "Farida Benouis; Boussad Ouadi",
+      "pages": 252,
+      "images": 209,
+      "plans": 26
+    },
+    "sample_url": "https://inventory.example.org/doc/doc-sample.pdf",
+    "credits_url": "https://inventory.example.org/doc/doc-credits.pdf"
   },
   {
     "id": "ed-en-2",
@@ -64,7 +79,22 @@
     "documents": [],
     "texts": {
       "title": "An Architecture of Light (eBook)"
-    }
+    },
+    "display": {
+      "title": "An Architecture of Light (eBook)",
+      "subtitle": "Islamic Art in Algeria",
+      "about": "An Architecture of Light is the most recent title.  \n  \nIt can be enjoyed as an *armchair guide*.",
+      "more_about": "Five itineraries.",
+      "note": null,
+      "authors": "Farida Benouis, Houria Chérid",
+      "photographers": "Kamredine Nasser Medjkane",
+      "editors": "Farida Benouis; Boussad Ouadi",
+      "pages": 252,
+      "images": 209,
+      "plans": 0
+    },
+    "sample_url": null,
+    "credits_url": null
   },
   {
     "id": "ed-fr-1",
@@ -84,7 +114,22 @@
     "display_order": 3,
     "cover": null,
     "documents": [],
-    "texts": null
+    "texts": null,
+    "display": {
+      "title": "Une architecture de lumière",
+      "subtitle": "Les arts de l'Islam en Algérie",
+      "about": "Ce livre illustré se veut un guide complet.",
+      "more_about": null,
+      "note": null,
+      "authors": "Farida Benouis",
+      "photographers": null,
+      "editors": null,
+      "pages": 252,
+      "images": 209,
+      "plans": 26
+    },
+    "sample_url": null,
+    "credits_url": null
   },
   {
     "id": "ed-ar-1",
@@ -104,6 +149,21 @@
     "display_order": 4,
     "cover": null,
     "documents": [],
-    "texts": null
+    "texts": null,
+    "display": {
+      "title": "دليل تعليمي",
+      "subtitle": "اكتشف الفن الإسلامي",
+      "about": null,
+      "more_about": null,
+      "note": null,
+      "authors": null,
+      "photographers": null,
+      "editors": null,
+      "pages": 252,
+      "images": 209,
+      "plans": 26
+    },
+    "sample_url": null,
+    "credits_url": null
   }
 ]

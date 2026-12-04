@@ -1,32 +1,26 @@
 // The Publications package, read the one way every website reads records:
-// through viewer-core's data layer. Every page of the site reads the same
-// four things — the books, their versions, their subjects and the countries —
-// and the books' texts in the languages a page shows them in.
+// through viewer-core's data layer. Every page reads the books and their
+// versions, and the books' entries in the page's language (their country and
+// project names). Everything a page shows comes ready from the package
+// (inventory-app#2850): the site displays it.
 import { computed, watch } from 'vue'
 import { byId, entityRef, useDataPackage, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
-import {
-  availableLanguages, displayLanguage, editionsOf, formatsOf, limitLanguages, PUBLICATION_CATEGORIES,
-} from '../rules.js'
+import { limitLanguages, PUBLICATION_CATEGORIES } from '../rules.js'
 
 const publications = entityRef('publications')
 const editions = entityRef('editions')
-const tags = entityRef('tags')
-const countries = entityRef('countries')
-const languages = entityRef('languages')
 
-/** The site's categories: its settings' own (`publications.categories`), else legacy's. */
+/** The texts of the site's lists: its settings' own (`publications.categories`), else its defaults. */
 export function categoriesOf(config) {
   return config?.publications?.categories ?? PUBLICATION_CATEGORIES
 }
 
 /**
- * The books and what every page derives from them. `languagesToLoad` (a
- * getter) names the languages whose texts the page needs on top of English.
- * `tiles`: the page draws books as tiles, each in its main language (legacy's
- * display_lang_id), so the texts of every book's main language are loaded —
- * an Arabic-only book's tile takes its title from its Arabic texts.
+ * The books and what every page shows of them. `languagesToLoad` (a getter)
+ * names the languages whose entries the page needs on top of English and
+ * the page's language.
  */
-export function usePublications({ languagesToLoad = () => [], tiles = false } = {}) {
+export function usePublications({ languagesToLoad = () => [] } = {}) {
   const pkg = useDataPackage()
   const config = useSiteConfig()
   const { locale } = useI18n()
@@ -34,77 +28,57 @@ export function usePublications({ languagesToLoad = () => [], tiles = false } = 
   const publicationById = byId('publications')
 
   const all = computed(() => publications.value ?? [])
-  const tileLanguages = () => (tiles ? all.value.map((publication) => displayLanguage(publication, editionById.value)) : [])
 
   watch(
-    () => [...new Set(['en', locale.value, ...languagesToLoad(), ...tileLanguages()])].filter(Boolean),
-    (codes) => Promise.all(codes.flatMap((code) => [pkg.loadTranslations('publications', code), pkg.loadTranslations('countries', code)])),
+    () => [...new Set(['en', locale.value, ...languagesToLoad()])].filter(Boolean),
+    (codes) => Promise.all(codes.map((code) => pkg.loadTranslations('publications', code))),
     { immediate: true },
   )
 
-  const categories = computed(() => categoriesOf(config))
+  /** The package's lists, in menu order, each with its texts. */
+  const categories = computed(() => {
+    const texts = categoriesOf(config)
+    return (pkg.manifest.site?.categories ?? []).map((entry) => ({ ...entry, ...(texts.find((t) => t.slug === entry.slug) ?? { label: entry.slug }) }))
+  })
 
-  /** A book's texts in one language, `{}` where it has none. */
+  /** A book's entry in one language, `{}` where it has none. */
   const text = (publication, code) => pkg.translations('publications', code)[publication?.id] ?? {}
 
-  /** A country's name in the page language, else English (legacy printed English). */
-  function countryName(id) {
-    if (!id) return ''
-    return pkg.translations('countries', locale.value)[id]?.name ?? pkg.translations('countries', 'en')[id]?.name ?? ''
-  }
+  /** A book's country and project, named in the page's language. */
+  const countryName = (publication) => text(publication, locale.value).country ?? ''
+  const projectName = (publication) => text(publication, locale.value).project ?? ''
 
-  /** A project's name, in English as legacy's book API gave it. */
-  function projectName(id) {
-    const names = pkg.manifest.projects?.[id]?.name
-    return names?.[locale.value] ?? names?.en ?? ''
-  }
-
-  /** A language's name in `inLanguage` (its own name when not given), else its code in capitals. */
-  function languageName(code, inLanguage = code) {
-    const entry = (languages.value ?? []).find((row) => row.code === code)
-    return entry?.names?.[inLanguage] ?? entry?.names?.[code] ?? String(code ?? '').toUpperCase()
-  }
+  /** A language's own name. */
+  const languageName = (code) => pkg.manifest.site?.language_names?.[code] ?? code
 
   /**
    * A book's tile, as legacy's home, category and results pages drew it: the
-   * cover and texts of the version in `language` (its main language when none
-   * is asked for), the language chips, its country and project, the formats.
+   * package's tile in `requested` (its default language when it has none
+   * there), the language chips, its country and project.
    */
   function tile(publication, requested = null) {
-    const index = editionById.value
-    const lang = displayLanguage(publication, index, requested)
-    const versions = editionsOf(publication, index, lang)
-    const own = text(publication, lang)
-    const versionText = versions[0]?.texts ?? {}
-    // Legacy drew the first version's cover, and "Image Coming Soon" without one.
-    const cover = versions.length ? versions[0].cover : publication.cover
+    const tiles = publication.tiles ?? {}
+    const lang = requested && tiles[requested] ? requested : publication.default_language
+    const view = tiles[lang] ?? {}
     return {
       id: publication.id,
       language: lang,
       to: { name: 'publication', params: { id: publication.id, language: lang } },
-      cover: cover?.url ?? null,
-      languages: limitLanguages(availableLanguages(publication, index)),
-      country: countryName(publication.country_id),
-      project: projectName(publication.project_id),
-      title: versionText.title || own.title || '',
-      subtitle: versionText.subtitle || own.subtitle || '',
-      author: versionText.author || own.author_credit || '',
-      formats: formatsOf(versions).join(', '),
+      cover: view.cover ?? null,
+      languages: limitLanguages(publication.available_languages),
+      country: countryName(publication),
+      project: projectName(publication),
+      title: view.title ?? '',
+      subtitle: view.subtitle ?? '',
+      author: view.author ?? '',
+      formats: view.formats ?? '',
     }
   }
 
-  /**
-   * The books of a category entry, as legacy's book API listed them: by
-   * their country's English name (a book with none first), then in the
-   * package's order.
-   */
-  function inCategory(entry, match) {
-    const country = (publication) => pkg.translations('countries', 'en')[publication.country_id]?.name ?? ''
-    return all.value
-      .filter((publication) => match(publication, entry))
-      .map((publication, order) => ({ publication, order, key: country(publication) }))
-      .sort((a, b) => a.key.localeCompare(b.key) || a.order - b.order)
-      .map((row) => row.publication)
+  /** The books of a list, in the package's order. */
+  function inCategory(entry) {
+    const index = publicationById.value
+    return (entry?.publication_ids ?? []).map((id) => index.get(id)).filter(Boolean)
   }
 
   return {
@@ -112,9 +86,6 @@ export function usePublications({ languagesToLoad = () => [], tiles = false } = 
     config,
     publications: all,
     editions,
-    tags,
-    countries,
-    languages,
     editionById,
     publicationById,
     categories,

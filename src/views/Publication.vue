@@ -11,53 +11,55 @@
 // version" and every version, a click making it the current one.
 //
 // The labels are read in the version's language, English where it has none,
-// as legacy's were (R(language)); the book's texts are its translation in
-// that language, a version's own texts first (D-P9). Legacy's availability
-// line and its shop links ("Get It From") are not drawn: the package carries
-// no stock flag, and the shop links are not exported (D-P8). The publisher
-// popup read publisher records the package does not carry (D-P4).
+// as legacy's were (R(language)). Everything the page prints comes ready
+// from the package (inventory-app#2850): the book's languages and the one it
+// opens in, its versions in a language newest year first, each version's
+// `display` texts (its own first, the book's otherwise), its PDFs, and the
+// book's own `display` texts and tile cover when it has no version there.
+// Legacy's availability line and its shop links ("Get It From") are not
+// drawn: the package carries no stock flag, and the shop links are not
+// exported (D-P8). The publisher popup read publisher records the package
+// does not carry (D-P4).
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { byId, isRtl, renderBlock, useI18n } from '@museumwnf/viewer-core'
 import { usePublications } from '../composables/publications.js'
 import { useNamedText } from '../composables/texts.js'
-import {
-  availableLanguages, displayLanguage, documentsOf, editionsByYear, editionText, present,
-} from '../rules.js'
+import { present } from '../rules.js'
 
 const props = defineProps({
   id: { type: String, required: true },
-  /** The version's language, legacy's `/book/<id>/<language>`; the book's main language when absent. */
+  /** The version's language, legacy's `/book/<id>/<language>`; the book's default language when absent. */
   language: { type: String, default: '' },
 })
 const { t, tIn } = useI18n()
 const named = useNamedText()
 const router = useRouter()
 
-const editionIndex = byId('editions')
 const publication = computed(() => byId('publications').value.get(props.id) ?? null)
-// The book's texts in every language it has a version in: its tabs name them.
-const data = usePublications({ languagesToLoad: () => (publication.value ? availableLanguages(publication.value, editionIndex.value) : []) })
-
-const languages = computed(() => (publication.value ? availableLanguages(publication.value, data.editionById.value) : []))
-const current = computed(() => (publication.value ? displayLanguage(publication.value, data.editionById.value, props.language || null) : 'en'))
+const languages = computed(() => publication.value?.available_languages ?? [])
+const current = computed(() => {
+  if (!publication.value) return 'en'
+  return props.language && languages.value.includes(props.language) ? props.language : publication.value.default_language
+})
+// The book's entry in its page's language: its texts when it has no version there.
+const data = usePublications({ languagesToLoad: () => [current.value] })
 const dir = computed(() => (isRtl(current.value) ? 'rtl' : 'ltr'))
 /** A label in the version's language, English where legacy had none. */
 const label = (key) => tIn(current.value, key)
 
-const editions = computed(() => (publication.value ? editionsByYear(publication.value, data.editionById.value, current.value) : []))
+const editions = computed(() =>
+  (publication.value?.edition_ids_by_language?.[current.value] ?? []).map((id) => data.editionById.value.get(id)).filter(Boolean),
+)
 const index = ref(0)
 watch([() => props.id, current], () => { index.value = 0 })
 const edition = computed(() => editions.value[index.value] ?? editions.value[0] ?? null)
 
-const bookText = computed(() => (publication.value ? data.text(publication.value, current.value) : {}))
-const texts = computed(() => editions.value.map((row) => editionText(bookText.value, row)))
-const text = computed(() => texts.value[index.value] ?? editionText(bookText.value, null))
-const documents = computed(() => documentsOf(edition.value))
-const cover = computed(() => edition.value?.cover?.url ?? (editions.value.length ? null : publication.value?.cover?.url ?? null))
+const text = computed(() => edition.value?.display ?? (publication.value ? data.text(publication.value, current.value).display : null) ?? {})
+const cover = computed(() => (editions.value.length ? edition.value?.cover?.url ?? null : publication.value?.tiles?.[current.value]?.cover ?? null))
 
 const categoryLabel = computed(() => {
-  const entry = data.categories.value.find((row) => row.category && row.category === publication.value?.category)
+  const entry = data.categories.value.find((row) => row.slug === publication.value?.category_slug)
   return entry ? named(entry.label) : ''
 })
 
@@ -110,19 +112,19 @@ function selectEdition(i) {
             <div v-if="present(edition?.binding)" class="mwnf-books-edition__format">
               {{ edition.binding }}<span v-if="present(edition.dimensions)"> ({{ edition.dimensions }})</span>
             </div>
-            <div v-if="documents.sample" class="mwnf-books-edition__pdf">
-              <a :href="documents.sample" target="_blank" rel="noopener">{{ label('publications.edition.lookInside') }}</a>
+            <div v-if="edition?.sample_url" class="mwnf-books-edition__pdf">
+              <a :href="edition.sample_url" target="_blank" rel="noopener">{{ label('publications.edition.lookInside') }}</a>
             </div>
-            <div v-if="documents.credits" class="mwnf-books-edition__pdf">
-              <a :href="documents.credits" target="_blank" rel="noopener">{{ label('publications.edition.credits') }}</a>
+            <div v-if="edition?.credits_url" class="mwnf-books-edition__pdf">
+              <a :href="edition.credits_url" target="_blank" rel="noopener">{{ label('publications.edition.credits') }}</a>
             </div>
           </div>
         </div>
 
         <div class="mwnf-books-edition__information">
           <div class="mwnf-books-edition__group">
-            <div v-if="data.countryName(publication.country_id)" class="mwnf-books-edition__country">{{ data.countryName(publication.country_id) }}</div>
-            <div v-if="data.projectName(publication.project_id)" class="mwnf-books-edition__project">{{ data.projectName(publication.project_id) }}</div>
+            <div v-if="data.countryName(publication)" class="mwnf-books-edition__country">{{ data.countryName(publication) }}</div>
+            <div v-if="data.projectName(publication)" class="mwnf-books-edition__project">{{ data.projectName(publication) }}</div>
           </div>
           <div class="mwnf-books-edition__group">
             <div v-if="present(text.title)" class="mwnf-books-edition__title">{{ String(text.title).toUpperCase() }}</div>
@@ -144,11 +146,11 @@ function selectEdition(i) {
             <div class="mwnf-books-edition__about-header">{{ label('publications.edition.about') }}</div>
             <div class="mwnf-books-edition__prose" v-html="html(text.about)"></div>
           </div>
-          <div v-if="present(text.moreAbout)" class="mwnf-books-edition__more-about">
+          <div v-if="present(text.more_about)" class="mwnf-books-edition__more-about">
             <button type="button" class="mwnf-books-edition__more-about-header" :aria-expanded="moreAbout" @click="moreAbout = !moreAbout">
               {{ label('publications.edition.moreAbout') }}
             </button>
-            <div v-show="moreAbout" class="mwnf-books-edition__prose" v-html="html(text.moreAbout)"></div>
+            <div v-show="moreAbout" class="mwnf-books-edition__prose" v-html="html(text.more_about)"></div>
           </div>
           <div v-if="present(text.note)" class="mwnf-books-edition__note mwnf-books-edition__prose" v-html="html(text.note)"></div>
         </div>
@@ -181,11 +183,11 @@ function selectEdition(i) {
               <div v-if="present(row.edition)">{{ label('publications.edition.edition') }}: {{ row.edition }}</div>
             </div>
             <div class="mwnf-books-editions__group">
-              <div v-if="documentsOf(row).sample" class="mwnf-books-edition__pdf">
-                <a :href="documentsOf(row).sample" target="_blank" rel="noopener" @click.stop>{{ label('publications.edition.lookInside') }}</a>
+              <div v-if="row.sample_url" class="mwnf-books-edition__pdf">
+                <a :href="row.sample_url" target="_blank" rel="noopener" @click.stop>{{ label('publications.edition.lookInside') }}</a>
               </div>
-              <div v-if="documentsOf(row).credits" class="mwnf-books-edition__pdf">
-                <a :href="documentsOf(row).credits" target="_blank" rel="noopener" @click.stop>{{ label('publications.edition.credits') }}</a>
+              <div v-if="row.credits_url" class="mwnf-books-edition__pdf">
+                <a :href="row.credits_url" target="_blank" rel="noopener" @click.stop>{{ label('publications.edition.credits') }}</a>
               </div>
             </div>
           </div>
