@@ -19,7 +19,7 @@ viewer-layout's shared stylesheet, and nothing else of the platform.
 | `src/views/` | the pages: home, category, search results, a publication |
 | `src/components/` | a book's tile and the pager |
 | `src/composables/` | the records the pages read, and the texts named in data |
-| `src/rules.js`, `src/footer.js` | legacy's rules (categories, editions, search) and footer links |
+| `src/rules.js`, `src/footer.js` | presentation only (page sizes, texts of the lists and formats, matching a search against the package's values) and footer links. Which books a list holds, a book's languages, versions, texts and tiles, and the search's choices come ready from the package |
 | `src/styles/publications.css` | the pages' styles; `theme/` holds the site's colours and assets |
 | `tests/smoke.test.js` | the site against its published package |
 | `tests/pages/` | the pages against a small fixture package (`vitest.pages.config.js`) |

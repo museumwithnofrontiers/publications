@@ -2,18 +2,18 @@
 // Legacy's home page (HomePage.vue): one band per category, in the menu's
 // order — its name, "See All" to its list, the first page of its books as
 // tiles, and "See All" again under them. A category with no book draws no
-// band (legacy's "NEW" list reads a flag the package does not carry; a site
-// may say which books are new with `publications.categories`).
+// band (legacy's "NEW" list: the package lists no book in it until the
+// inventory can mark one). The bands and their books come from the package.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '@museumwnf/viewer-core'
 import { usePublications } from '../composables/publications.js'
 import { useNamedText } from '../composables/texts.js'
-import { homeLimit, inCategory, PAGE_SIZE } from '../rules.js'
+import { homeLimit, PAGE_SIZE } from '../rules.js'
 import Tile from '../components/PublicationTile.vue'
 
 const { t } = useI18n()
 const text = useNamedText()
-const data = usePublications({ tiles: true })
+const data = usePublications()
 
 // Legacy kept a band on one line: as many tiles as the window's width holds
 // (assignBooks), the first page's on a wide screen.
@@ -25,7 +25,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', resize))
 const bands = computed(() => data.categories.value
   .map((entry) => ({
     entry,
-    tiles: data.inCategory(entry, inCategory).slice(0, Math.min(PAGE_SIZE, homeLimit(width.value))).map((publication) => data.tile(publication)),
+    tiles: data.inCategory(entry).slice(0, Math.min(PAGE_SIZE, homeLimit(width.value))).map((publication) => data.tile(publication)),
   }))
   .filter((band) => band.tiles.length))
 </script>

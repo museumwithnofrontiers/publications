@@ -4,8 +4,8 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { loadEntities, useDataPackage } from '@museumwnf/viewer-core'
 import { createI18n } from '@museumwnf/viewer-core/i18n'
 import {
-  availableLanguages, displayLanguage, FORMATS, NAMED_TEXTS, PUBLICATIONS_FOOTER, editionsByYear, editionsOf, editionText, formatsOf, homeLimit, inCategory, limitLanguages, PUBLICATION_CATEGORIES,
-  PUBLICATION_ENTITIES, PublicationsShell, publicationsConfig, publicationsRoutes, searchPublications, themeKey, truncate,
+  categoryBySlug, FORMATS, NAMED_TEXTS, PUBLICATIONS_FOOTER, homeLimit, limitLanguages, PUBLICATION_CATEGORIES,
+  PUBLICATION_ENTITIES, PublicationsShell, publicationsConfig, publicationsRoutes, searchPublications, truncate,
 } from '../../src/index.js'
 import { layoutTexts, settle } from './helpers.js'
 
@@ -83,7 +83,7 @@ const french = {
 async function mountSite(path, { attach = false } = {}) {
   await loadEntities(PUBLICATION_ENTITIES)
   const pkg = useDataPackage()
-  await Promise.all(['en', 'fr', 'ar'].flatMap((code) => [pkg.loadTranslations('publications', code), pkg.loadTranslations('countries', code)]))
+  await Promise.all(['en', 'fr', 'ar'].map((code) => pkg.loadTranslations('publications', code)))
   const i18n = createI18n({ locale: 'en', messages: { en: texts, fr: french } })
   const router = createRouter({ history: createMemoryHistory(), routes: publicationsRoutes() })
   await router.push(path)
@@ -94,14 +94,7 @@ async function mountSite(path, { attach = false } = {}) {
   return { wrapper, router }
 }
 
-describe('the rules legacy printed by', () => {
-  const index = new Map()
-  const loadIndex = async () => {
-    const [, editions] = await loadEntities(['publications', 'editions'])
-    for (const edition of editions) index.set(edition.id, edition)
-    return (await loadEntities(['publications']))[0]
-  }
-
+describe('what the site still works out itself: presentation and matching', () => {
   it('lists six language codes and a "+" for the rest, and truncates at the last space', () => {
     expect(limitLanguages(['ar', 'de', 'en', 'es', 'fr', 'it', 'pt'])).toEqual({ shown: ['ar', 'de', 'en', 'es', 'fr', 'it'], more: true })
     expect(limitLanguages(['en'])).toEqual({ shown: ['en'], more: false })
@@ -109,71 +102,18 @@ describe('the rules legacy printed by', () => {
     expect(truncate(55, 'Short')).toBe('Short')
   })
 
-  it('reads a book’s versions in one language, its languages from its versions, and its formats', async () => {
-    const [trail] = await loadIndex()
-    expect(editionsOf(trail, index, 'en').map((e) => e.id)).toEqual(['ed-en-1', 'ed-en-2'])
-    expect(availableLanguages(trail, index)).toEqual(['en', 'fr'])
-    expect(displayLanguage(trail, index)).toBe('en')
-    expect(displayLanguage(trail, index, 'fr')).toBe('fr')
-    expect(displayLanguage(trail, index, 'de')).toBe('en')
-    expect(formatsOf(editionsOf(trail, index, 'en'))).toEqual(['Paperback', 'eBook'])
-  })
-
-  it('lists a book’s editions on its page newest year first, as legacy’s API read them', () => {
-    // Andalusian Morocco (book 5): the 2000 print edition comes first in the
-    // package's order; legacy's page opened on the 2010 paperback.
-    const editions = new Map([
-      ['print-2000', { id: 'print-2000', language: 'en', publish_year: 2000, display_order: 60 }],
-      ['digp-2010', { id: 'digp-2010', language: 'en', publish_year: 2010, display_order: 61 }],
-      ['ebook-2010', { id: 'ebook-2010', language: 'en', publish_year: 2010, display_order: 62 }],
-      ['fr-2003', { id: 'fr-2003', language: 'fr', publish_year: 2003, display_order: 63 }],
-      ['no-year', { id: 'no-year', language: 'en', publish_year: null, display_order: 1 }],
-    ])
-    const book = { edition_ids: ['print-2000', 'digp-2010', 'ebook-2010', 'fr-2003', 'no-year'] }
-    expect(editionsByYear(book, editions, 'en').map((e) => e.id)).toEqual(['digp-2010', 'ebook-2010', 'print-2000', 'no-year'])
-    // The tiles keep the package's order, which legacy's lists printed the formats in.
-    expect(editionsOf(book, editions, 'en').map((e) => e.id)).toEqual(['no-year', 'print-2000', 'digp-2010', 'ebook-2010'])
-  })
-
   it('keeps as many home tiles per band as legacy’s widths did', () => {
     expect([1920, 1350, 1349, 1124, 899, 699, 474, 390].map(homeLimit)).toEqual([6, 6, 5, 4, 3, 2, 1, 1])
   })
-  it('takes a version’s own texts over the book’s, field by field, as legacy’s API named them', () => {
-    const book = { title: 'Book', subtitle: 'Sub', description: 'About', introduction: 'More', author_credit: 'A' }
-    // about_this_book is description2, more_about_this_book description1 (BookDetailResource).
-    expect(editionText(book, { texts: { title: 'Own', description2: 'Own about' } })).toMatchObject({
-      title: 'Own', subtitle: 'Sub', about: 'Own about', moreAbout: 'More', authors: 'A',
-    })
-    expect(editionText(book, { texts: { description1: 'Own more' } })).toMatchObject({ about: 'About', moreAbout: 'Own more' })
+
+  it('finds a list’s texts by the address the package gives it', () => {
+    expect(categoryBySlug('travel-books')).toMatchObject({ label: 'publications.category.travelBooks' })
+    expect(categoryBySlug('nope')).toBe(null)
   })
 
-  it('leaves a version’s empty text empty, and prints a count as legacy wrote it', () => {
-    const book = { title: 'Book', author_credit: 'MWNF' }
-    expect(editionText(book, { texts: { author: '' } }).authors).toBe('')
-    const edition = { image_count: 868, page_count: 300, texts: { count_images: '868 + a DVD' } }
-    expect(editionText(book, edition)).toMatchObject({ images: '868 + a DVD', pages: 300, plans: null })
-  })
-
-  it('files a book under the category legacy named, and lists nothing as NEW without a rule', async () => {
-    const [trail] = await loadIndex()
-    const travel = PUBLICATION_CATEGORIES.find((entry) => entry.slug === 'travel-books')
-    const fresh = PUBLICATION_CATEGORIES.find((entry) => entry.slug === 'new')
-    expect(inCategory(trail, travel)).toBe(true)
-    expect(inCategory(trail, fresh)).toBe(false)
-    expect(inCategory(trail, { ...fresh, match: (p) => p.id === 'pub-trail' })).toBe(true)
-  })
-
-  it('names a theme tag’s entry after its English name', () => {
-    expect(themeKey({ internal_name: 'the great patrons of the arts' })).toBe('publications.theme.theGreatPatronsOfTheArts')
-    expect(themeKey({ internal_name: 'islamic art' })).toBe('publications.theme.islamicArt')
-  })
-
-  it('searches every field it is given, all of them at once', async () => {
-    const all = await loadIndex()
-    const pkg = useDataPackage()
-    await Promise.all(['en', 'fr', 'ar'].map((code) => pkg.loadTranslations('publications', code)))
-    const textsOf = (p) => p.languages.map((code) => pkg.translations('publications', code)[p.id] ?? {})
-    const find = (query) => searchPublications(all, query, { editionById: index, textsOf }).map((p) => p.id)
+  it('matches every field it is given against the package’s search values, all of them at once', async () => {
+    const [all] = await loadEntities(['publications'])
+    const find = (query) => searchPublications(all, query).map((p) => p.id)
     expect(find({ title: 'lumiere' })).toEqual(['pub-trail'])
     expect(find({ author: 'benouis', isbn: '978-3902782229' })).toEqual(['pub-trail'])
     expect(find({ language: 'ar' })).toEqual(['pub-vm'])

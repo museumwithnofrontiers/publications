@@ -1,6 +1,26 @@
 {
+  "pub-trail": {
+    "country": "Algeria",
+    "project": "Discover Islamic Art (package)"
+  },
   "pub-vm": {
     "title": "دليل تعليمي",
-    "subtitle": "اكتشف الفن الإسلامي"
+    "subtitle": "اكتشف الفن الإسلامي",
+    "display": {
+      "title": "دليل تعليمي",
+      "subtitle": "اكتشف الفن الإسلامي",
+      "about": null,
+      "more_about": null,
+      "note": null,
+      "authors": null,
+      "photographers": null,
+      "editors": null,
+      "pages": null,
+      "images": null,
+      "plans": null
+    }
+  },
+  "pub-other": {
+    "country": "Tunisia"
   }
 }

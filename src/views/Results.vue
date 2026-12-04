@@ -6,7 +6,7 @@
 // A search that found nothing says so; an empty one asks for terms.
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { paginate, useDataPackage, useI18n } from '@museumwnf/viewer-core'
+import { paginate, useI18n } from '@museumwnf/viewer-core'
 import { usePublications } from '../composables/publications.js'
 import { useNamedText } from '../composables/texts.js'
 import Pagination from '../components/PublicationsPagination.vue'
@@ -20,25 +20,25 @@ const router = useRouter()
 
 const query = computed(() => Object.fromEntries(SEARCH_KEYS.map((key) => [key, typeof route.query[key] === 'string' ? route.query[key] : ''])))
 // Every language a title or an author may be searched in.
-const { availableLanguages } = useDataPackage()
-const data = usePublications({ languagesToLoad: () => availableLanguages('publications') })
+const data = usePublications()
 
 const searching = computed(() => hasSearch(query.value))
-const textsOf = (publication) => (publication.languages ?? []).map((code) => data.text(publication, code))
-const found = computed(() => searchPublications(data.publications.value, query.value, { editionById: data.editionById.value, textsOf }))
+const found = computed(() => searchPublications(data.publications.value, query.value))
 const pageInfo = computed(() => paginate(found.value, route.query.page ?? 1, PAGE_SIZE))
 const tiles = computed(() => pageInfo.value.rows.map((publication) => data.tile(publication, query.value.language || null)))
 
 // The terms, as legacy's header joined them: the typed words and the chosen options' names.
 const terms = computed(() => {
   const q = query.value
-  const subject = (data.tags.value ?? []).find((tag) => tag.id === q.subject)
-  const format = FORMATS.find((entry) => entry.value === q.type)
+  const options = data.pkg.manifest.site?.search_options ?? {}
+  const labelOf = (list, value) => (value ? (list ?? []).find((option) => option.value === value)?.label ?? '' : '')
+  const formatKey = (options.type ?? []).find((option) => option.value === q.type)?.key
+  const format = FORMATS.find((entry) => entry.key === formatKey)
   return [
     q.title, q.author, q.isbn,
-    q.language ? data.languageName(q.language, 'en') : '',
-    q.country ? data.countryName(q.country) : '',
-    subject ? subject.description ?? subject.internal_name : '',
+    labelOf(options.language, q.language),
+    labelOf(options.country, q.country),
+    labelOf(options.subject, q.subject),
     format ? text(format.label) : '',
     q.publisher,
   ].filter(Boolean).join(', ')
