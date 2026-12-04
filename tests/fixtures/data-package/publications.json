@@ -1,7 +1,6 @@
 [
   {
     "id": "pub-trail",
-    "backward_compatibility": "mwnf3:bookbase:40",
     "internal_name": "Une architecture de lumière",
     "category": "exhibition-trail",
     "project_id": "p-isl",
@@ -109,7 +108,6 @@
   },
   {
     "id": "pub-vm",
-    "backward_compatibility": "mwnf3:bookbase:48",
     "internal_name": "MWNF Educational Guide",
     "category": "virtual-museum",
     "project_id": null,
@@ -174,7 +172,6 @@
   },
   {
     "id": "pub-other",
-    "backward_compatibility": "mwnf3:bookbase:50",
     "internal_name": "Other Book",
     "category": "other",
     "project_id": null,

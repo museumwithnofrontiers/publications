@@ -2,7 +2,6 @@
   {
     "id": "ed-en-1",
     "publication_id": "pub-trail",
-    "backward_compatibility": "mwnf3:books:ed-en-1",
     "language": "en",
     "format": "print-on-demand",
     "edition": 1,
@@ -36,7 +35,6 @@
         "language": "en"
       }
     ],
-    "texts": null,
     "display": {
       "title": "An Architecture of Light",
       "subtitle": "Islamic Art in Algeria",
@@ -56,7 +54,6 @@
   {
     "id": "ed-en-2",
     "publication_id": "pub-trail",
-    "backward_compatibility": "mwnf3:books:ed-en-2",
     "language": "en",
     "format": "ebook",
     "edition": 1,
@@ -77,9 +74,6 @@
       "edition_id": "ed-en-2"
     },
     "documents": [],
-    "texts": {
-      "title": "An Architecture of Light (eBook)"
-    },
     "display": {
       "title": "An Architecture of Light (eBook)",
       "subtitle": "Islamic Art in Algeria",
@@ -99,7 +93,6 @@
   {
     "id": "ed-fr-1",
     "publication_id": "pub-trail",
-    "backward_compatibility": "mwnf3:books:ed-fr-1",
     "language": "fr",
     "format": "print-on-demand",
     "edition": 1,
@@ -114,7 +107,6 @@
     "display_order": 3,
     "cover": null,
     "documents": [],
-    "texts": null,
     "display": {
       "title": "Une architecture de lumière",
       "subtitle": "Les arts de l'Islam en Algérie",
@@ -134,7 +126,6 @@
   {
     "id": "ed-ar-1",
     "publication_id": "pub-vm",
-    "backward_compatibility": "mwnf3:books:ed-ar-1",
     "language": "ar",
     "format": "print",
     "edition": 1,
@@ -149,7 +140,6 @@
     "display_order": 4,
     "cover": null,
     "documents": [],
-    "texts": null,
     "display": {
       "title": "دليل تعليمي",
       "subtitle": "اكتشف الفن الإسلامي",
