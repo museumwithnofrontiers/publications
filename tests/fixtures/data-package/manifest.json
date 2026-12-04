@@ -1,17 +1,130 @@
 {
   "dataset": "fixture",
-  "languages": ["en", "fr", "de"],
+  "languages": [
+    "en",
+    "fr",
+    "de"
+  ],
   "site": {
     "languages": [
-      { "code": "fr", "label": "Français" },
-      { "code": "en", "label": "English" },
-      { "code": "de", "label": "Deutsch" }
+      {
+        "code": "fr",
+        "label": "Français"
+      },
+      {
+        "code": "en",
+        "label": "English"
+      },
+      {
+        "code": "de",
+        "label": "Deutsch"
+      }
     ],
-    "names": { "en": "Fixture Museum", "fr": "Musée fictif" }
+    "names": {
+      "en": "Fixture Museum",
+      "fr": "Musée fictif"
+    },
+    "categories": [
+      {
+        "slug": "new",
+        "category": null,
+        "publication_ids": []
+      },
+      {
+        "slug": "virtual-museum-books",
+        "category": "virtual-museum",
+        "publication_ids": [
+          "pub-vm"
+        ]
+      },
+      {
+        "slug": "travel-books",
+        "category": "exhibition-trail",
+        "publication_ids": [
+          "pub-trail"
+        ]
+      },
+      {
+        "slug": "educational-books",
+        "category": "educational",
+        "publication_ids": []
+      },
+      {
+        "slug": "other-books",
+        "category": "other",
+        "publication_ids": [
+          "pub-other"
+        ]
+      }
+    ],
+    "search_options": {
+      "language": [
+        {
+          "value": "ar",
+          "label": "Arabic"
+        },
+        {
+          "value": "en",
+          "label": "English"
+        },
+        {
+          "value": "fr",
+          "label": "French"
+        }
+      ],
+      "country": [
+        {
+          "value": "c-dz",
+          "label": "Algeria"
+        },
+        {
+          "value": "c-tn",
+          "label": "Tunisia"
+        }
+      ],
+      "subject": [
+        {
+          "value": "tag-architecture",
+          "label": "ARCHITECTURE"
+        }
+      ],
+      "type": [
+        {
+          "value": "print",
+          "key": "print"
+        },
+        {
+          "value": "print-on-demand",
+          "key": "printOnDemand"
+        },
+        {
+          "value": "ebook",
+          "key": "ebook"
+        }
+      ],
+      "publisher": [
+        {
+          "value": "Éditions Fixture",
+          "label": "Éditions Fixture"
+        },
+        {
+          "value": "Museum With No Frontiers (MWNF)",
+          "label": "Museum With No Frontiers (MWNF)"
+        }
+      ]
+    },
+    "language_names": {
+      "ar": "العربية",
+      "en": "English",
+      "fr": "Français"
+    }
   },
   "projects": {
     "p-isl": {
-      "name": { "en": "Discover Islamic Art (package)", "fr": "Découvrir l'art islamique (paquet)" },
+      "name": {
+        "en": "Discover Islamic Art (package)",
+        "fr": "Découvrir l'art islamique (paquet)"
+      },
       "site_url": "https://islamicart.example.org",
       "related_database_url": "https://islamicart.example.org/database",
       "artistic_introduction_url": "https://islamicart.example.org/artistic-introduction"

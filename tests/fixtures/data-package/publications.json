@@ -1,7 +1,6 @@
 [
   {
     "id": "pub-trail",
-    "backward_compatibility": "mwnf3:bookbase:40",
     "internal_name": "Une architecture de lumière",
     "category": "exhibition-trail",
     "project_id": "p-isl",
@@ -37,11 +36,78 @@
     "languages": [
       "en",
       "fr"
-    ]
+    ],
+    "category_slug": "travel-books",
+    "available_languages": [
+      "en",
+      "fr"
+    ],
+    "default_language": "en",
+    "edition_ids_by_language": {
+      "en": [
+        "ed-en-1",
+        "ed-en-2"
+      ],
+      "fr": [
+        "ed-fr-1"
+      ]
+    },
+    "tiles": {
+      "en": {
+        "edition_id": "ed-en-1",
+        "cover": "https://inventory.example.org/pub/cover-en-1.jpg",
+        "title": "An Architecture of Light",
+        "subtitle": "Islamic Art in Algeria",
+        "author": "Farida Benouis, Houria Chérid",
+        "formats": "Paperback, eBook"
+      },
+      "fr": {
+        "edition_id": "ed-fr-1",
+        "cover": null,
+        "title": "Une architecture de lumière",
+        "subtitle": "Les arts de l'Islam en Algérie",
+        "author": "Farida Benouis",
+        "formats": "Paperback"
+      }
+    },
+    "search": {
+      "titles": [
+        "an architecture of light",
+        "islamic art in algeria",
+        "une architecture de lumiere",
+        "les arts de l'islam en algerie",
+        "an architecture of light (ebook)"
+      ],
+      "authors": [
+        "farida benouis, houria cherid",
+        "farida benouis"
+      ],
+      "isbns": [
+        "9783902966131",
+        "9783902966148",
+        "9783902782229"
+      ],
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "formats": [
+        "print-on-demand",
+        "ebook"
+      ],
+      "publishers": [
+        "Museum With No Frontiers (MWNF)",
+        "Éditions Fixture"
+      ],
+      "country": "c-dz",
+      "subjects": [
+        "tag-architecture",
+        "tag-islamic-art"
+      ]
+    }
   },
   {
     "id": "pub-vm",
-    "backward_compatibility": "mwnf3:bookbase:48",
     "internal_name": "MWNF Educational Guide",
     "category": "virtual-museum",
     "project_id": null,
@@ -61,11 +127,51 @@
     "catalogue_item_ids": [],
     "languages": [
       "ar"
-    ]
+    ],
+    "category_slug": "virtual-museum-books",
+    "available_languages": [
+      "ar"
+    ],
+    "default_language": "ar",
+    "edition_ids_by_language": {
+      "ar": [
+        "ed-ar-1"
+      ]
+    },
+    "tiles": {
+      "ar": {
+        "edition_id": "ed-ar-1",
+        "cover": null,
+        "title": "دليل تعليمي",
+        "subtitle": "اكتشف الفن الإسلامي",
+        "author": "",
+        "formats": "Hardcover"
+      }
+    },
+    "search": {
+      "titles": [
+        "دليل تعليمي",
+        "اكتشف الفن الإسلامي"
+      ],
+      "authors": [],
+      "isbns": [
+        "9780000000001"
+      ],
+      "languages": [
+        "ar"
+      ],
+      "formats": [
+        "print"
+      ],
+      "publishers": [
+        "Museum With No Frontiers (MWNF)"
+      ],
+      "country": null,
+      "subjects": []
+    }
   },
   {
     "id": "pub-other",
-    "backward_compatibility": "mwnf3:bookbase:50",
     "internal_name": "Other Book",
     "category": "other",
     "project_id": null,
@@ -83,6 +189,39 @@
     "catalogue_item_ids": [],
     "languages": [
       "en"
-    ]
+    ],
+    "category_slug": "other-books",
+    "available_languages": [
+      "en"
+    ],
+    "default_language": "en",
+    "edition_ids_by_language": {
+      "en": []
+    },
+    "tiles": {
+      "en": {
+        "edition_id": null,
+        "cover": null,
+        "title": "Other Book",
+        "subtitle": "A subtitle that is long enough to be shortened on the home page of the site",
+        "author": "An Author",
+        "formats": ""
+      }
+    },
+    "search": {
+      "titles": [
+        "other book",
+        "a subtitle that is long enough to be shortened on the home page of the site"
+      ],
+      "authors": [
+        "an author"
+      ],
+      "isbns": [],
+      "languages": [],
+      "formats": [],
+      "publishers": [],
+      "country": "c-tn",
+      "subjects": []
+    }
   }
 ]

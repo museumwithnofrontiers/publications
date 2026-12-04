@@ -3,6 +3,25 @@
     "title": "Une architecture de lumière",
     "subtitle": "Les arts de l'Islam en Algérie",
     "description": "Ce livre illustré se veut un guide complet.",
-    "author_credit": "Farida Benouis"
+    "author_credit": "Farida Benouis",
+    "country": "Algeria",
+    "project": "Découvrir l'art islamique (paquet)",
+    "display": {
+      "title": "Une architecture de lumière",
+      "subtitle": "Les arts de l'Islam en Algérie",
+      "about": "Ce livre illustré se veut un guide complet.",
+      "more_about": null,
+      "note": null,
+      "authors": "Farida Benouis",
+      "photographers": null,
+      "editors": null,
+      "pages": null,
+      "images": null,
+      "plans": null
+    }
+  },
+  "pub-vm": {},
+  "pub-other": {
+    "country": "Tunisia"
   }
 }

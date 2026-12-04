@@ -8,7 +8,7 @@ import { paginate, useI18n } from '@museumwnf/viewer-core'
 import { usePublications } from '../composables/publications.js'
 import { useNamedText } from '../composables/texts.js'
 import Pagination from '../components/PublicationsPagination.vue'
-import { categoryBySlug, inCategory, PAGE_SIZE } from '../rules.js'
+import { categoryBySlug, PAGE_SIZE } from '../rules.js'
 import Tile from '../components/PublicationTile.vue'
 
 const props = defineProps({
@@ -18,10 +18,10 @@ const { t } = useI18n()
 const text = useNamedText()
 const route = useRoute()
 const router = useRouter()
-const data = usePublications({ tiles: true })
+const data = usePublications()
 
 const entry = computed(() => categoryBySlug(props.category, data.categories.value))
-const pageInfo = computed(() => paginate(entry.value ? data.inCategory(entry.value, inCategory) : [], route.query.page ?? 1, PAGE_SIZE))
+const pageInfo = computed(() => paginate(entry.value ? data.inCategory(entry.value) : [], route.query.page ?? 1, PAGE_SIZE))
 const tiles = computed(() => pageInfo.value.rows.map((publication) => data.tile(publication)))
 
 function navigate(page) {
