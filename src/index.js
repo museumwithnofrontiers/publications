@@ -18,7 +18,6 @@ export { PUBLICATIONS_FOOTER } from './footer.js'
 export { NAMED_TEXTS, useNamedText } from './composables/texts.js'
 export { publicationsConfig, publicationsRoutes } from './routes.js'
 export {
-  availableLanguages, categoryBySlug, displayLanguage, documentsOf, editionsByYear, editionsOf, editionText, FORMATS, formatsOf, hasSearch, homeLimit,
-  inCategory, limitLanguages, PAGE_SIZE, present, PUBLICATION_CATEGORIES, PUBLICATION_ENTITIES, SEARCH_KEYS,
-  searchPublications, themeKey, truncate,
+  categoryBySlug, FORMATS, hasSearch, homeLimit, limitLanguages, PAGE_SIZE, present, PUBLICATION_CATEGORIES, PUBLICATION_ENTITIES, SEARCH_KEYS,
+  searchPublications, truncate,
 } from './rules.js'

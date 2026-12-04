@@ -6,11 +6,41 @@
     "introduction": "Five itineraries.",
     "author_credit": "Farida Benouis, Houria Chérid",
     "photography_credit": "Kamredine Nasser Medjkane",
-    "coordination_credit": "Farida Benouis; Boussad Ouadi"
+    "coordination_credit": "Farida Benouis; Boussad Ouadi",
+    "country": "Algeria",
+    "project": "Discover Islamic Art (package)",
+    "display": {
+      "title": "An Architecture of Light",
+      "subtitle": "Islamic Art in Algeria",
+      "about": "An Architecture of Light is the most recent title.  \n  \nIt can be enjoyed as an *armchair guide*.",
+      "more_about": "Five itineraries.",
+      "note": null,
+      "authors": "Farida Benouis, Houria Chérid",
+      "photographers": "Kamredine Nasser Medjkane",
+      "editors": "Farida Benouis; Boussad Ouadi",
+      "pages": null,
+      "images": null,
+      "plans": null
+    }
   },
+  "pub-vm": {},
   "pub-other": {
     "title": "Other Book",
     "subtitle": "A subtitle that is long enough to be shortened on the home page of the site",
-    "author_credit": "An Author"
+    "author_credit": "An Author",
+    "country": "Tunisia",
+    "display": {
+      "title": "Other Book",
+      "subtitle": "A subtitle that is long enough to be shortened on the home page of the site",
+      "about": null,
+      "more_about": null,
+      "note": null,
+      "authors": "An Author",
+      "photographers": null,
+      "editors": null,
+      "pages": null,
+      "images": null,
+      "plans": null
+    }
   }
 }

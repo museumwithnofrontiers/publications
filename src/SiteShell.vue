@@ -54,25 +54,23 @@ watch(
   { immediate: true },
 )
 
+// The selects' choices come from the package (`manifest.site.search_options`),
+// sorted; the formats carry a key that names the site's own text for each,
+// sorted by that text.
 const alphabetical = (rows) => rows.sort((a, b) => a.label.localeCompare(b.label))
-const editionsList = computed(() => data.editions.value ?? [])
-const options = computed(() => ({
-  language: alphabetical(
-    [...new Set(editionsList.value.map((edition) => edition.language).filter(Boolean))]
-      .map((code) => ({ value: code, label: data.languageName(code, 'en') })),
-  ),
-  country: alphabetical(
-    [...new Set(data.publications.value.map((publication) => publication.country_id).filter(Boolean))]
-      .map((id) => ({ value: id, label: data.countryName(id) })),
-  ),
-  subject: alphabetical(
-    (data.tags.value ?? []).filter((tag) => tag.category === 'subject').map((tag) => ({ value: tag.id, label: tag.description ?? tag.internal_name })),
-  ),
-  type: alphabetical(FORMATS.map((format) => ({ value: format.value, label: text(format.label) }))),
-  publisher: alphabetical(
-    [...new Set(editionsList.value.map((edition) => edition.publisher).filter(Boolean))].map((name) => ({ value: name, label: name })),
-  ),
-}))
+const options = computed(() => {
+  const given = data.pkg.manifest.site?.search_options ?? {}
+  return {
+    language: given.language ?? [],
+    country: given.country ?? [],
+    subject: given.subject ?? [],
+    type: alphabetical((given.type ?? []).map((format) => {
+      const entry = FORMATS.find((f) => f.key === format.key)
+      return { value: format.value, label: entry ? text(entry.label) : format.value }
+    })),
+    publisher: given.publisher ?? [],
+  }
+})
 
 const SELECTS = ['language', 'country', 'subject', 'type', 'publisher']
 
