@@ -40,7 +40,7 @@ const publication = computed(() => byId('publications').value.get(props.id) ?? n
 const languages = computed(() => publication.value?.available_languages ?? [])
 const current = computed(() => {
   if (!publication.value) return 'en'
-  return props.language && languages.value.includes(props.language) ? props.language : publication.value.default_language
+  return props.language && languages.value.includes(props.language) ? props.language : (publication.value.default_language ?? 'en')
 })
 // The book's entry in its page's language: its texts when it has no version there.
 const data = usePublications({ languagesToLoad: () => [current.value] })

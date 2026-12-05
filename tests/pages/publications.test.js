@@ -146,12 +146,13 @@ describe('the Publications pages', () => {
 
   it('lists a band per category that has books, each tile as legacy drew it', async () => {
     const { wrapper } = await mountSite('/')
-    await settle(() => wrapper.findAll('.mwnf-books-home__band').length === 3)
+    await settle(() => wrapper.findAll('.mwnf-books-home__band').length === 4)
     const bands = wrapper.findAll('.mwnf-books-home__band')
+    // NEW is the site's own list (the books of the newest year), first as in legacy.
     expect(bands.map((b) => b.find('.mwnf-books-home__label').text().replace(/\s+See All.*/, ''))).toEqual([
-      'VIRTUAL MUSEUM BOOKS', 'TRAVEL BOOKS', 'OTHER BOOKS',
+      'NEW', 'VIRTUAL MUSEUM BOOKS', 'TRAVEL BOOKS', 'OTHER BOOKS',
     ])
-    const tile = bands[1].find('.mwnf-books-tile')
+    const tile = bands[2].find('.mwnf-books-tile')
     expect(tile.find('a').attributes('href')).toBe('/publication/pub-trail/en')
     expect(tile.find('img').attributes('src')).toContain('cover-en-1.jpg')
     expect(tile.findAll('.mwnf-books-tile__language').map((n) => n.text())).toEqual(['EN', 'FR'])
@@ -161,7 +162,7 @@ describe('the Publications pages', () => {
     expect(tile.find('.mwnf-books-tile__formats').text()).toBe('Paperback, eBook')
     expect(tile.find('.mwnf-books-tile__tooltip').text()).toBe('See Book Details')
     // No cover: legacy's words instead; the home page shortens the subtitle.
-    const other = bands[2].find('.mwnf-books-tile')
+    const other = bands[3].find('.mwnf-books-tile')
     expect(other.find('.mwnf-books-tile__cover--none').text()).toBe('Image Coming Soon')
     expect(other.find('.mwnf-books-tile__subtitle').text()).toBe('A subtitle that is long enough to be shortened on the...')
     wrapper.unmount()

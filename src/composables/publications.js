@@ -5,7 +5,10 @@
 // (inventory-app#2850): the site displays it.
 import { computed, watch } from 'vue'
 import { byId, entityRef, useDataPackage, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
-import { limitLanguages, PUBLICATION_CATEGORIES } from '../rules.js'
+import { limitLanguages, newBookIds, PUBLICATION_CATEGORIES } from '../rules.js'
+
+/** The language a book opens in when the package names none: the site's own default. */
+export const SITE_LANGUAGE = 'en'
 
 const publications = entityRef('publications')
 const editions = entityRef('editions')
@@ -35,18 +38,28 @@ export function usePublications({ languagesToLoad = () => [] } = {}) {
     { immediate: true },
   )
 
-  /** The package's lists, in menu order, each with its texts. */
+  /**
+   * The site's lists, in menu order, each with its texts: its own "NEW" list
+   * (`newBookIds`, the site's rule), then the package's categories.
+   */
   const categories = computed(() => {
     const texts = categoriesOf(config)
-    return (pkg.manifest.site?.categories ?? []).map((entry) => ({ ...entry, ...(texts.find((t) => t.slug === entry.slug) ?? { label: entry.slug }) }))
+    const fresh = { slug: 'new', category: null, publication_ids: newBookIds(all.value, editionById.value) }
+    const lists = [fresh, ...(pkg.manifest.site?.categories ?? []).filter((entry) => entry.slug !== 'new')]
+    return lists.map((entry) => ({ ...entry, ...(texts.find((t) => t.slug === entry.slug) ?? { label: entry.slug }) }))
   })
 
   /** A book's entry in one language, `{}` where it has none. */
   const text = (publication, code) => pkg.translations('publications', code)[publication?.id] ?? {}
 
-  /** A book's country and project, named in the page's language. */
-  const countryName = (publication) => text(publication, locale.value).country ?? ''
-  const projectName = (publication) => text(publication, locale.value).project ?? ''
+  /**
+   * A book's country and project, named in the page's language; where the
+   * package has no name in that language, the English entry's name (the
+   * country or project record falls back whole, at runtime).
+   */
+  const named = (publication, key) => text(publication, locale.value)[key] || text(publication, 'en')[key] || ''
+  const countryName = (publication) => named(publication, 'country')
+  const projectName = (publication) => named(publication, 'project')
 
   /** A language's own name. */
   const languageName = (code) => pkg.manifest.site?.language_names?.[code] ?? code
@@ -58,7 +71,7 @@ export function usePublications({ languagesToLoad = () => [] } = {}) {
    */
   function tile(publication, requested = null) {
     const tiles = publication.tiles ?? {}
-    const lang = requested && tiles[requested] ? requested : publication.default_language
+    const lang = requested && tiles[requested] ? requested : (publication.default_language ?? SITE_LANGUAGE)
     const view = tiles[lang] ?? {}
     return {
       id: publication.id,

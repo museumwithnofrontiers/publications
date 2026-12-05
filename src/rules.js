@@ -1,10 +1,10 @@
 // What the Books site's pages print, as pure functions over the Publications
-// package (inventory-app#2542). The site applies no business rule: which
-// books a list holds and in what order, a book's languages and versions, a
-// version's texts, its tile and the search's choices all come ready from the
-// package (inventory-app#2850, `src/core/site-view.ts` there). What is left
-// here is presentation: page sizes, texts, how much of a list to show, and
-// matching what a visitor types against the values the package gives.
+// package (inventory-app#2542). Which books a category holds and in what
+// order, a book's languages and versions, a version's texts, its tile and the
+// search's choices come ready from the package (inventory-app#2850,
+// `src/core/site-view.ts` there). The site's own rules are here: page sizes,
+// texts, how much of a list to show, matching what a visitor types against
+// the values the package gives, and which books are new (`newBookIds`).
 
 /** The entities every Publications page reads. */
 export const PUBLICATION_ENTITIES = ['publications', 'editions']
@@ -24,6 +24,33 @@ export const PUBLICATION_CATEGORIES = Object.freeze([
   { slug: 'educational-books', label: 'publications.category.educational' },
   { slug: 'other-books', label: 'publications.category.other' },
 ])
+
+/**
+ * The site's "NEW" list: how many publication years count as new, counted
+ * back from the newest year any book has a version in. With 1, the new books
+ * are those whose newest version is from that year. The site's own setting
+ * (decision U2, 2026-12-05): the inventory holds only each version's year.
+ * Legacy's list held one book, Discover Islamic Art, whose newest version is
+ * the package's newest year.
+ */
+export const NEW_BOOK_YEARS = 1
+
+/**
+ * The ids of the new books, newest year first, then in the package's order:
+ * the books whose newest version (`publish_year` of the versions the package
+ * ships) falls within `years` of the newest year of any book.
+ */
+export function newBookIds(publications, editionById, years = NEW_BOOK_YEARS) {
+  const newest = (publication) =>
+    Math.max(0, ...(publication.edition_ids ?? []).map((id) => Number(editionById.get(id)?.publish_year) || 0))
+  const rows = (publications ?? []).map((publication, order) => ({ id: publication.id, order, year: newest(publication) }))
+  const latest = Math.max(0, ...rows.map((row) => row.year))
+  if (latest === 0 || years < 1) return []
+  return rows
+    .filter((row) => row.year > latest - years)
+    .sort((a, b) => b.year - a.year || a.order - b.order)
+    .map((row) => row.id)
+}
 
 /**
  * How many tiles a home page band shows at a window's width: legacy kept six
