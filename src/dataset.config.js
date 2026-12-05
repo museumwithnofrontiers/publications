@@ -22,6 +22,11 @@ export default publicationsConfig({
   // in the build's base path, so the two change together, and with the domain.
   origin: 'https://museumwithnofrontiers.github.io/publications',
 
+  // The legacy host this site replaces: once books.museumwnf.org points here,
+  // an old address (`/book/5/en`) opens the page it names (viewer-core
+  // `openLegacyAddress`, with the build's 404 page from vite.config.js).
+  legacyHost: 'books.museumwnf.org',
+
   // The name for a package that predates `manifest.site`.
   siteName: 'MWNF Books',
 

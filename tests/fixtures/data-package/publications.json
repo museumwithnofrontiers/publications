@@ -1,6 +1,7 @@
 [
   {
     "id": "pub-trail",
+    "backward_compatibility": "mwnf3:bookbase:1",
     "internal_name": "Une architecture de lumière",
     "category": "exhibition-trail",
     "project_id": "p-isl",
@@ -8,9 +9,6 @@
     "language": "en",
     "status": "published",
     "display_order": null,
-    "extra": {
-      "date": "2017-08-04"
-    },
     "cover": {
       "url": "https://inventory.example.org/pub/cover-en-1.jpg",
       "alt_text": null,
@@ -70,6 +68,7 @@
         "formats": "Paperback"
       }
     },
+    "book_views": {},
     "search": {
       "titles": [
         "an architecture of light",
@@ -108,6 +107,7 @@
   },
   {
     "id": "pub-vm",
+    "backward_compatibility": "mwnf3:bookbase:2",
     "internal_name": "MWNF Educational Guide",
     "category": "virtual-museum",
     "project_id": null,
@@ -115,7 +115,6 @@
     "language": "ar",
     "status": "published",
     "display_order": null,
-    "extra": null,
     "cover": null,
     "pages": [],
     "documents": [],
@@ -148,6 +147,7 @@
         "formats": "Hardcover"
       }
     },
+    "book_views": {},
     "search": {
       "titles": [
         "دليل تعليمي",
@@ -172,6 +172,7 @@
   },
   {
     "id": "pub-other",
+    "backward_compatibility": "mwnf3:bookbase:3",
     "internal_name": "Other Book",
     "category": "other",
     "project_id": null,
@@ -179,7 +180,6 @@
     "language": "en",
     "status": "published",
     "display_order": null,
-    "extra": null,
     "cover": null,
     "pages": [],
     "documents": [],
@@ -206,6 +206,24 @@
         "subtitle": "A subtitle that is long enough to be shortened on the home page of the site",
         "author": "An Author",
         "formats": ""
+      }
+    },
+    "book_views": {
+      "en": {
+        "cover": null,
+        "display": {
+          "title": "Other Book",
+          "subtitle": "A subtitle that is long enough to be shortened on the home page of the site",
+          "about": null,
+          "more_about": null,
+          "note": null,
+          "authors": "An Author",
+          "photographers": null,
+          "editors": null,
+          "pages": null,
+          "images": null,
+          "plans": null
+        }
       }
     },
     "search": {

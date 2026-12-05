@@ -49,7 +49,7 @@ export function publicationsRoutes(meta = sectionMeta()) {
  *   export default publicationsConfig({ datasetPackage: '@museumwnf/publications-data',
  *     origin: 'https://museumwithnofrontiers.github.io/publications', siteName: 'MWNF Books', chrome })
  */
-export function publicationsConfig({ datasetPackage, origin, siteName, chrome = {}, publications = {} }) {
+export function publicationsConfig({ datasetPackage, origin, legacyHost, siteName, chrome = {}, publications = {} }) {
   const { manifest } = useDataPackage()
   // Legacy's pages are English, whatever the book: the labels of a book's page
   // follow its version's language, its texts too; the site offers English.
@@ -57,7 +57,7 @@ export function publicationsConfig({ datasetPackage, origin, siteName, chrome = 
   return {
     datasetPackage,
     siteName: manifest.site?.names?.en ?? siteName ?? datasetPackage,
-    site: { origin },
+    site: { origin, ...(legacyHost ? { legacyHost } : {}) },
     features: { entities: [] },
     languages,
     chrome,
