@@ -2,6 +2,7 @@
   {
     "id": "ed-en-1",
     "publication_id": "pub-trail",
+    "backward_compatibility": "mwnf3:bookbase:edition:1",
     "language": "en",
     "format": "print-on-demand",
     "edition": 1,
@@ -54,6 +55,7 @@
   {
     "id": "ed-en-2",
     "publication_id": "pub-trail",
+    "backward_compatibility": "mwnf3:bookbase:edition:2",
     "language": "en",
     "format": "ebook",
     "edition": 1,
@@ -93,6 +95,7 @@
   {
     "id": "ed-fr-1",
     "publication_id": "pub-trail",
+    "backward_compatibility": "mwnf3:bookbase:edition:3",
     "language": "fr",
     "format": "print-on-demand",
     "edition": 1,
@@ -126,6 +129,7 @@
   {
     "id": "ed-ar-1",
     "publication_id": "pub-vm",
+    "backward_compatibility": "mwnf3:bookbase:edition:4",
     "language": "ar",
     "format": "print",
     "edition": 1,

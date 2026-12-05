@@ -19,7 +19,7 @@ viewer-layout's shared stylesheet, and nothing else of the platform.
 | `src/views/` | the pages: home, category, search results, a publication |
 | `src/components/` | a book's tile and the pager |
 | `src/composables/` | the records the pages read, and the texts named in data |
-| `src/rules.js`, `src/footer.js` | presentation only (page sizes, texts of the lists and formats, matching a search against the package's values) and footer links. Which books a list holds, a book's languages, versions, texts and tiles, and the search's choices come ready from the package |
+| `src/rules.js`, `src/footer.js` | presentation only (page sizes, texts of the lists and formats, matching a search against the package's values) and the footer's labels; its addresses are the portal's, from viewer-core (`mwnfLinks`, `mwnfPortalPages`). Which books a list holds, a book's languages, versions, texts and tiles, its page where it has no version (`book_views`), and the search's choices come ready from the package |
 | `src/styles/publications.css` | the pages' styles; `theme/` holds the site's colours and assets |
 | `tests/smoke.test.js` | the site against its published package |
 | `tests/pages/` | the pages against a small fixture package (`vitest.pages.config.js`) |
@@ -33,6 +33,13 @@ alone, and its CI checks the texts for English only (`languages: en` in
 
 Routes: `/`, `/category/<name>` (`?page=`), `/results` (the search in the
 query), `/publication/<id>/<language>`.
+
+Old addresses: the site declares the legacy host it replaces
+(`legacyHost: 'books.museumwnf.org'` in `src/dataset.config.js`) and its build
+adds a `404.html` (`notFoundPage` in `vite.config.js`). Once that host points
+at the site, an old address (`/book/5/en`, `/category/travel-books/2`,
+`/results?title=…`) opens the page it names (viewer-core
+`openLegacyAddress`). Until then it changes nothing.
 
 ## Development
 

@@ -15,7 +15,7 @@
 // from the package (inventory-app#2850): the book's languages and the one it
 // opens in, its versions in a language newest year first, each version's
 // `display` texts (its own first, the book's otherwise), its PDFs, and the
-// book's own `display` texts and tile cover when it has no version there.
+// book's own cover and texts when it has no version there (`book_views`).
 // Legacy's availability line and its shop links ("Get It From") are not
 // drawn: the package carries no stock flag, and the shop links are not
 // exported (D-P8). The publisher popup read publisher records the package
@@ -55,8 +55,10 @@ const index = ref(0)
 watch([() => props.id, current], () => { index.value = 0 })
 const edition = computed(() => editions.value[index.value] ?? editions.value[0] ?? null)
 
-const text = computed(() => edition.value?.display ?? (publication.value ? data.text(publication.value, current.value).display : null) ?? {})
-const cover = computed(() => (editions.value.length ? edition.value?.cover?.url ?? null : publication.value?.tiles?.[current.value]?.cover ?? null))
+// The current version, or the book's own page where it has none in the language.
+const bookView = computed(() => publication.value?.book_views?.[current.value] ?? null)
+const text = computed(() => (edition.value ? edition.value.display : bookView.value?.display) ?? {})
+const cover = computed(() => (edition.value ? edition.value.cover?.url : bookView.value?.cover) ?? null)
 
 const categoryLabel = computed(() => {
   const entry = data.categories.value.find((row) => row.slug === publication.value?.category_slug)

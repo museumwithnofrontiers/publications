@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { loadEntities, useDataPackage } from '@museumwnf/viewer-core'
+import { loadEntities, mwnfLinks, mwnfPortalPages, useDataPackage } from '@museumwnf/viewer-core'
 import { createI18n } from '@museumwnf/viewer-core/i18n'
 import {
   categoryBySlug, FORMATS, NAMED_TEXTS, PUBLICATIONS_FOOTER, homeLimit, limitLanguages, PUBLICATION_CATEGORIES,
@@ -266,6 +266,16 @@ describe('the Publications pages', () => {
     expect(wrapper.find('.mwnf-books-publication').text()).toBe('This record does not exist.')
     wrapper.unmount()
   })
+
+  it("shows a book's own page where it has no version (book_views)", async () => {
+    const { wrapper } = await mountSite('/publication/pub-other/en')
+    await settle(() => wrapper.find('.mwnf-books-edition').exists())
+    expect(wrapper.find('.mwnf-books-edition__title').text()).toBe('OTHER BOOK')
+    expect(wrapper.find('.mwnf-books-edition').text()).toContain('Author(s): An Author')
+    expect(wrapper.find('.mwnf-books-edition__cover--none').text()).toBe('Image Coming Soon')
+    expect(wrapper.find('.mwnf-books-edition__format').exists()).toBe(false)
+    wrapper.unmount()
+  })
 })
 
 describe('publicationsConfig', () => {
@@ -277,8 +287,23 @@ describe('publicationsConfig', () => {
     expect(config.languages).toEqual(['en'])
     expect(config.shell).toBe(PublicationsShell)
     expect(config.site.origin).toBe('https://example.org/publications')
+    expect(config.site).not.toHaveProperty('legacyHost')
     expect(config.siteName).toBe('Fixture Museum')
     for (const route of config.extraViews) expect(route.meta.entities).toEqual(PUBLICATION_ENTITIES)
+  })
+
+  it('declares the legacy host it replaces, for old addresses at the domain switch', () => {
+    const config = publicationsConfig({ datasetPackage: '@museumwnf/publications-data', origin: 'https://books.museumwnf.org', legacyHost: 'books.museumwnf.org' })
+    expect(config.site).toEqual({ origin: 'https://books.museumwnf.org', legacyHost: 'books.museumwnf.org' })
+  })
+})
+
+describe('the footer', () => {
+  it('links only to the portal addresses viewer-core keeps', () => {
+    const known = new Set([...Object.values(mwnfLinks), ...Object.values(mwnfPortalPages)])
+    const hrefs = [...PUBLICATIONS_FOOTER.columns.flatMap((column) => column.links), ...PUBLICATIONS_FOOTER.bottom].map((link) => link.href)
+    expect(hrefs).toHaveLength(15)
+    expect(hrefs.filter((href) => !known.has(href))).toEqual([])
   })
 })
 
