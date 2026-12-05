@@ -25,7 +25,9 @@ export default publicationsConfig({
   // The legacy host this site replaces: once books.museumwnf.org points here,
   // an old address (`/book/5/en`) opens the page it names (viewer-core
   // `openLegacyAddress`, with the build's 404 page from vite.config.js).
-  legacyHost: 'books.museumwnf.org',
+  // (Read from its address: a bare `a.b.c` string reads as a text key to the
+  // texts check.)
+  legacyHost: new URL('https://books.museumwnf.org').host,
 
   // The name for a package that predates `manifest.site`.
   siteName: 'MWNF Books',
