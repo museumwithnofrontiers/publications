@@ -23,8 +23,10 @@ export default publicationsConfig({
   origin: 'https://museumwithnofrontiers.github.io/publications',
 
   // The legacy host this site replaces: once books.museumwnf.org points here,
-  // an old address (`/book/5/en`) opens the page it names (viewer-core
-  // `openLegacyAddress`, with the build's 404 page from vite.config.js).
+  // an old address opens the page it names, with the build's 404 page from
+  // vite.config.js: a book (`/book/5/en`) from the site's fixed list
+  // (src/legacyAddresses.js), a category or a search through viewer-core's
+  // `openLegacyAddress`.
   // (Read from its address: a bare `a.b.c` string reads as a text key to the
   // texts check.)
   legacyHost: new URL('https://books.museumwnf.org').host,
