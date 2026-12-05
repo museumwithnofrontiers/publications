@@ -15,7 +15,7 @@
     "namespace": "books"
   },
   "dependencies": {
-    "@museumwnf/publications-data": "^1.0.10",
+    "@museumwnf/publications-data": "^1.0.11",
     "@museumwnf/viewer-core": "^2.29.0",
     "@museumwnf/viewer-i18n": "^7.0.0",
     "@museumwnf/viewer-layout": "^3.86.0",
