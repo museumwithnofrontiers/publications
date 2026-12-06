@@ -6,6 +6,7 @@ import {
 import { catalogues as sharedTexts } from '@museumwnf/viewer-i18n/publications'
 import ownTexts from '../locales/en.json'
 import config from '../src/dataset.config.js'
+import { LEGACY_BOOKS } from '../src/legacyAddresses.js'
 
 // The same two layers main.js assembles, in the same order: the shared bundle
 // first, this website's own file last. Mounting without them would prove
@@ -52,6 +53,13 @@ describe('website smoke test', () => {
     const second = await mountSite(config, messages, `#/publication/${encodeURIComponent(publications[0].id)}/en`)
     await vi.waitFor(() => expect(second.host.querySelector('.mwnf-books-edition')).not.toBeNull(), { timeout: 20000 })
     second.app.unmount()
+  }, 60000)
+
+  it('opens a link to legacy’s book page (`#/book/<n>/<language>`) from the site’s own list', async () => {
+    const { app, host, router } = await mountSite(config, messages, '#/book/5/en')
+    await vi.waitFor(() => expect(host.querySelector('.mwnf-books-edition')).not.toBeNull(), { timeout: 20000 })
+    expect(router.currentRoute.value.fullPath).toBe(`/publication/${LEGACY_BOOKS[5]}/en`)
+    app.unmount()
   }, 60000)
 
   it('declares every route by name, and leaves the catch-all to the router', () => {

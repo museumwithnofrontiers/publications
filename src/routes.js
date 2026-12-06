@@ -5,6 +5,7 @@ import Category from './views/Category.vue'
 import Home from './views/Home.vue'
 import Publication from './views/Publication.vue'
 import Results from './views/Results.vue'
+import { LEGACY_BOOK_ROUTE } from './legacyAddresses.js'
 import { PUBLICATION_ENTITIES } from './rules.js'
 import Shell from './SiteShell.vue'
 
@@ -66,6 +67,7 @@ export function publicationsConfig({ datasetPackage, origin, legacyHost, siteNam
     navigation: { languages: languageLabels(languages) },
     views: { home: Home },
     extraViews: publicationsRoutes(sectionMeta()),
-    legacyRoutes: [],
+    // A link to legacy's book page in another site's text lands on `#/book/<n>/<language>`.
+    legacyRoutes: [LEGACY_BOOK_ROUTE],
   }
 }

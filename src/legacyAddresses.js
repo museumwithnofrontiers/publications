@@ -7,6 +7,12 @@
 // stable across re-imports. A new book never has a legacy address, so the
 // list doesn't grow.
 //
+// The list answers two ways in: the page's own address once
+// books.museumwnf.org points here (`openLegacyBookAddress`), and a link in
+// another site's text to `books.museumwnf.org/book/<n>/<language>`, which
+// viewer-core sends here as the route `#/book/<n>/<language>` without
+// working out the book's id (the site's `legacyRoutes`, `LEGACY_BOOK_ROUTE`).
+//
 // Category and search addresses (`/category/<name>/<page>`, `/results?…`)
 // name no record: viewer-core's legacy-address redirect (`site.legacyHost`)
 // turns them into this site's routes.
@@ -44,6 +50,29 @@ export const LEGACY_BOOKS = Object.freeze({
 const BOOK_ADDRESS = /^\/book\/(\d+)(?:\/([a-z]{2}))?\/?$/i
 
 /**
+ * The book page a legacy book number opens, in the version's language when
+ * one is given: `/publication/<id>[/<language>]`, or null for a number the
+ * list doesn't hold.
+ */
+export function legacyBookTarget(number, language) {
+  const id = LEGACY_BOOKS[Number(number)]
+  if (!id) return null
+  const lang = /^[a-z]{2}$/i.test(language ?? '') ? `/${language.toLowerCase()}` : ''
+  return `/publication/${id}${lang}`
+}
+
+/**
+ * The site's legacy route (viewer-core's `legacyRoutes`): `#/book/<n>/<language>`,
+ * where a link in another site's text lands, opens the book from the list;
+ * a number the list doesn't hold opens the not-found page.
+ */
+export const LEGACY_BOOK_ROUTE = Object.freeze({
+  path: '/book/:number(\\d+)/:language([a-zA-Z]{2})?',
+  name: 'legacy-book',
+  resolve: ({ number, language }) => legacyBookTarget(number, language),
+})
+
+/**
  * The route an old book address opens: `/publication/<id>[/<language>]` for
  * a book in the list, `/book/<n>` (the not-found page) for any other number;
  * null for an address that is no book page.
@@ -51,9 +80,7 @@ const BOOK_ADDRESS = /^\/book\/(\d+)(?:\/([a-z]{2}))?\/?$/i
 export function legacyBookRoute(path) {
   const match = BOOK_ADDRESS.exec(path ?? '')
   if (!match) return null
-  const id = LEGACY_BOOKS[Number(match[1])]
-  if (!id) return `/book/${match[1]}`
-  return `/publication/${id}${match[2] ? `/${match[2].toLowerCase()}` : ''}`
+  return legacyBookTarget(match[1], match[2]) ?? `/book/${match[1]}`
 }
 
 /**
