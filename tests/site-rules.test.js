@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LEGACY_BOOKS, legacyBookRoute, openLegacyBookAddress } from '../src/legacyAddresses.js'
+import { LEGACY_BOOKS, legacyBookRoute, legacyBookTarget, openLegacyBookAddress } from '../src/legacyAddresses.js'
 import { newBookIds } from '../src/rules.js'
 
 describe('the site’s "NEW" list (its own rule, U2)', () => {
@@ -51,5 +51,13 @@ describe('old book addresses, from the site’s fixed list', () => {
     expect(calls).toHaveLength(1)
     const routed = { ...win, location: { pathname: '/publications/', hash: '#/results' } }
     expect(openLegacyBookAddress('https://example.test/publications', routed)).toBeNull()
+  })
+})
+
+describe('a link to legacy’s book page from another site (B3b)', () => {
+  it('opens the book from the site’s own list, in the version’s language', () => {
+    expect(legacyBookTarget('5', 'EN')).toBe(`/publication/${LEGACY_BOOKS[5]}/en`)
+    expect(legacyBookTarget(33)).toBe(`/publication/${LEGACY_BOOKS[33]}`)
+    expect(legacyBookTarget('999', 'en')).toBeNull()
   })
 })
