@@ -57,6 +57,7 @@ const texts = {
   'publications.edition.editionsOf': 'Editions of',
   'publications.edition.edition': 'Edition',
   'publications.edition.lookInside': 'Look Inside',
+  'publications.edition.getItFrom': 'Get It From',
   'publications.edition.credits': 'View Credits',
   'publications.edition.authors': 'Author(s)',
   'publications.edition.photographers': 'Photographers',
@@ -227,6 +228,15 @@ describe('the Publications pages', () => {
     expect(edition.text()).toContain('Editor(s): Farida Benouis; Boussad Ouadi')
     expect(edition.text()).toContain('Plans: 26')
     expect(edition.find('.mwnf-books-edition__isbn').text()).toBe('ISBN: 9783902966131')
+    // Its shop links (pass 10, S1), in their order, a link without a title by
+    // its address; a non-web address is not drawn.
+    const shops = edition.find('.mwnf-books-edition__get')
+    expect(shops.text()).toMatch(/^Get It From:/)
+    expect(shops.findAll('a').map((a) => [a.text(), a.attributes('href')])).toEqual([
+      ['https://books.example.org/9783902966131', 'https://books.example.org/9783902966131'],
+      ['MWNF Shop', 'https://shop.example.org/light'],
+    ])
+    expect(wrapper.find('.mwnf-books-editions__item .mwnf-books-edition__get').exists()).toBe(true)
     // The book's description is Markdown, rendered escaped.
     expect(edition.find('.mwnf-books-edition__about em').text()).toBe('armchair guide')
     expect(edition.find('.mwnf-books-edition__more-about div').isVisible()).toBe(false)
@@ -238,6 +248,8 @@ describe('the Publications pages', () => {
     expect(wrapper.find('.mwnf-books-edition__title').text()).toBe('AN ARCHITECTURE OF LIGHT (EBOOK)')
     expect(wrapper.find('.mwnf-books-edition').text()).toContain('Plans: 0')
     expect(wrapper.find('.mwnf-books-edition .mwnf-books-edition__pdf').exists()).toBe(false)
+    // A version without shop links (a package from before they shipped): no line.
+    expect(wrapper.find('.mwnf-books-edition .mwnf-books-edition__get').exists()).toBe(false)
     wrapper.unmount()
   })
 

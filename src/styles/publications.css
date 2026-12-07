@@ -115,6 +115,7 @@
 .mwnf-books-edition__cover-info > :first-child { margin-bottom: 10px; }
 .mwnf-books-edition__format { font-weight: 700; }
 .mwnf-books-edition__pdf a { color: #00e; }
+.mwnf-books-edition__get { margin-bottom: 8px; }
 .mwnf-books-edition__pdf a::before { content: '\2197\00a0'; }
 .mwnf-books-edition__information { width: 40%; margin-inline-start: 50px; }
 .mwnf-books-edition__group,
