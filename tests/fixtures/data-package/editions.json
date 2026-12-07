@@ -50,7 +50,24 @@
       "plans": 26
     },
     "sample_url": "https://inventory.example.org/doc/doc-sample.pdf",
-    "credits_url": "https://inventory.example.org/doc/doc-credits.pdf"
+    "credits_url": "https://inventory.example.org/doc/doc-credits.pdf",
+    "shop_links": [
+      {
+        "title": "MWNF Shop",
+        "url": "https://shop.example.org/light",
+        "order": 2
+      },
+      {
+        "title": null,
+        "url": "https://books.example.org/9783902966131",
+        "order": 1
+      },
+      {
+        "title": "Bad",
+        "url": "javascript:alert(1)",
+        "order": 3
+      }
+    ]
   },
   {
     "id": "ed-en-2",

@@ -16,10 +16,12 @@
 // opens in, its versions in a language newest year first, each version's
 // `display` texts (its own first, the book's otherwise), its PDFs, and the
 // book's own cover and texts when it has no version there (`book_views`).
-// Legacy's availability line and its shop links ("Get It From") are not
-// drawn: the package carries no stock flag, and the shop links are not
-// exported (D-P8). The publisher popup read publisher records the package
-// does not carry (D-P4).
+// A version's shop links ("Get It From") are the package's `shop_links`
+// (pass 10, S1, replacing D-P8), drawn under its ISBN and in the list of
+// editions as legacy drew them; a package from before they shipped has none,
+// and the line is not drawn. Legacy's availability line is not drawn: the
+// package carries no stock flag. The publisher popup read publisher records
+// the package does not carry (D-P4).
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { byId, isRtl, renderBlock, useI18n } from '@museumwnf/viewer-core'
@@ -67,6 +69,18 @@ const categoryLabel = computed(() => {
 
 // Legacy's getCoverInfoString(): the year, then "<language> version".
 const coverInfo = computed(() => [edition.value?.publish_year, label('publications.edition.languageVersion')].filter(present).join(', '))
+
+/**
+ * A version's "Get It From" links, in their order: each link's title, else
+ * its address; only web addresses. None for a version without `shop_links`.
+ */
+function shopLinks(row) {
+  return (Array.isArray(row?.shop_links) ? row.shop_links : [])
+    .filter((link) => typeof link?.url === 'string' && (link.url.startsWith('https://') || link.url.startsWith('http://')))
+    .map((link, position) => ({ link, position }))
+    .sort((a, b) => (Number(a.link.order) || 0) - (Number(b.link.order) || 0) || a.position - b.position)
+    .map(({ link }) => ({ url: link.url, label: present(link.title) ? String(link.title) : link.url }))
+}
 
 const moreAbout = ref(false)
 const html = (value) => (present(value) ? renderBlock(String(value), { breaks: true }) : '')
@@ -144,6 +158,10 @@ function selectEdition(i) {
             <div v-if="present(edition?.publisher)" class="mwnf-books-edition__publisher">{{ label('publications.edition.publishers') }}: {{ edition.publisher }}</div>
             <div v-if="present(edition?.isbn)" class="mwnf-books-edition__isbn">{{ label('publications.edition.isbn') }}: {{ edition.isbn }}</div>
           </div>
+          <div v-if="shopLinks(edition).length" class="mwnf-books-edition__get">
+            {{ label('publications.edition.getItFrom') }}:
+            <div v-for="link in shopLinks(edition)" :key="link.url"><a :href="link.url">{{ link.label }}</a></div>
+          </div>
           <div v-if="present(text.about)" class="mwnf-books-edition__about">
             <div class="mwnf-books-edition__about-header">{{ label('publications.edition.about') }}</div>
             <div class="mwnf-books-edition__prose" v-html="html(text.about)"></div>
@@ -183,6 +201,10 @@ function selectEdition(i) {
               <div v-if="present(row.isbn)">{{ row.isbn }}</div>
               <div v-if="present(row.publish_year)">{{ row.publish_year }}</div>
               <div v-if="present(row.edition)">{{ label('publications.edition.edition') }}: {{ row.edition }}</div>
+            </div>
+            <div v-if="shopLinks(row).length" class="mwnf-books-edition__get">
+              {{ label('publications.edition.getItFrom') }}:
+              <div v-for="link in shopLinks(row)" :key="link.url"><a :href="link.url" @click.stop>{{ link.label }}</a></div>
             </div>
             <div class="mwnf-books-editions__group">
               <div v-if="row.sample_url" class="mwnf-books-edition__pdf">
