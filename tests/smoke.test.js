@@ -70,7 +70,7 @@ describe('website smoke test', () => {
     const { app, host, router } = await mountSite(config, messages, '#/book/5/en')
     await vi.waitFor(() => expect(host.querySelector('.mwnf-books-edition')).not.toBeNull(), { timeout: 20000 })
     expect(routeRecordId(router.currentRoute.value)).toBe(LEGACY_BOOKS[5])
-    expect(router.currentRoute.value.fullPath).toMatch(new RegExp(`^/publication/[a-z0-9-]+-${LEGACY_BOOKS[5].slice(0, 8)}/en$`))
+    expect(router.currentRoute.value.fullPath).toMatch(new RegExp(`^/publication/[a-z0-9-]+-${LEGACY_BOOKS[5].slice(-8)}/en$`))
     app.unmount()
   }, 60000)
 
