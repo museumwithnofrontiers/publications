@@ -13,9 +13,12 @@ import Shell from './SiteShell.vue'
  * The routes of the Publications site, legacy's pages under the addresses its
  * package links assume (`/publication/:id`, publications-data-package.md):
  * the home page, a category (`/category/<legacy's name>`, the page in
- * `?page=`), the search results (`/results`, the search in the query) and a
- * book (`/publication/<id>/<language>`, the version's language optional, as
- * legacy's `/book/<id>/<language>`). `meta` is the site's `sectionMeta()`.
+ * `?page=`), the search results (`/search/results`, the search in the query)
+ * and a book (`/publication/<ref>/<language>`, the version's language
+ * optional, as legacy's `/book/<id>/<language>`). `meta` is the site's
+ * `sectionMeta()`. ADR 009: the book is named by its reference
+ * (`<slug>-<short id>`; the page receives its full UUID), and 3.x's
+ * `/results` redirects.
  */
 export function publicationsRoutes(meta = sectionMeta()) {
   return [
@@ -27,14 +30,15 @@ export function publicationsRoutes(meta = sectionMeta()) {
       props: (route) => ({ category: String(route.params.category) }),
       meta: meta('category', ...PUBLICATION_ENTITIES),
     },
-    { path: '/results', name: 'results', component: Results, meta: meta('results', ...PUBLICATION_ENTITIES) },
+    { path: '/search/results', name: 'results', component: Results, meta: meta('results', ...PUBLICATION_ENTITIES) },
     {
       path: '/publication/:id/:language?',
       name: 'publication',
       component: Publication,
       props: (route) => ({ id: String(route.params.id), language: String(route.params.language ?? '') }),
-      meta: meta('publication', ...PUBLICATION_ENTITIES),
+      meta: { ...meta('publication', ...PUBLICATION_ENTITIES), refs: { id: { entity: 'publications', name: 'title' } } },
     },
+    { path: '/results', redirect: (to) => ({ name: 'results', query: to.query, hash: to.hash }) },
   ]
 }
 

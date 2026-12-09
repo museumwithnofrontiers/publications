@@ -49,7 +49,7 @@ describe('old book addresses, from the site’s fixed list', () => {
     const win = { location: { pathname: '/publications/book/5/en', hash: '' }, history: { state: null, replaceState: (...a) => calls.push(a[2]) } }
     expect(openLegacyBookAddress('https://example.test/publications', win)).toBe(`/publications/#/publication/${LEGACY_BOOKS[5]}/en`)
     expect(calls).toHaveLength(1)
-    const routed = { ...win, location: { pathname: '/publications/', hash: '#/results' } }
+    const routed = { ...win, location: { pathname: '/publications/', hash: '#/search/results' } }
     expect(openLegacyBookAddress('https://example.test/publications', routed)).toBeNull()
   })
 })

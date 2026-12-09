@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { loadEntities, mergeMessages } from '@museumwnf/viewer-core'
+import { loadEntities, mergeMessages, routeRecordId } from '@museumwnf/viewer-core'
 import {
   checkOfferedLanguages, checkRoutes, checkSectionMeta, checkTextsRendered, mountSite,
 } from '@museumwnf/viewer-core/testing'
@@ -38,8 +38,19 @@ describe('website smoke test', () => {
   }, 60000)
 
   it('lists the results of a search', async () => {
-    const { app, host } = await mountSite(config, messages, '#/results?language=en')
+    const { app, host } = await mountSite(config, messages, '#/search/results?language=en')
     await vi.waitFor(() => expect(host.querySelector('.mwnf-books-list__tiles .mwnf-books-tile')).not.toBeNull(), { timeout: 20000 })
+    // A tile names its book by reference (ADR 009).
+    expect(host.querySelector('.mwnf-books-list__tiles a').getAttribute('href')).toMatch(/^#\/en\/publication\/[a-z0-9-]+-[0-9a-f]{8}\/[a-z]{2}$/)
+    app.unmount()
+  }, 60000)
+
+  // ADR 009: 3.x's results address redirects, with its search.
+  it('redirects the old address /results', async () => {
+    const { app, router } = await mountSite(config, messages, '#/results?language=en&q=islam')
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('results'), { timeout: 20000 })
+    expect(router.currentRoute.value.path).toBe('/search/results')
+    expect(router.currentRoute.value.query).toEqual({ language: 'en', q: 'islam' })
     app.unmount()
   }, 60000)
 
@@ -58,7 +69,8 @@ describe('website smoke test', () => {
   it('opens a link to legacy’s book page (`#/book/<n>/<language>`) from the site’s own list', async () => {
     const { app, host, router } = await mountSite(config, messages, '#/book/5/en')
     await vi.waitFor(() => expect(host.querySelector('.mwnf-books-edition')).not.toBeNull(), { timeout: 20000 })
-    expect(router.currentRoute.value.fullPath).toBe(`/publication/${LEGACY_BOOKS[5]}/en`)
+    expect(routeRecordId(router.currentRoute.value)).toBe(LEGACY_BOOKS[5])
+    expect(router.currentRoute.value.fullPath).toMatch(new RegExp(`^/publication/[a-z0-9-]+-${LEGACY_BOOKS[5].slice(0, 8)}/en$`))
     app.unmount()
   }, 60000)
 
@@ -67,7 +79,7 @@ describe('website smoke test', () => {
   })
 
   it('declares the entities every route reads', () => {
-    for (const route of config.extraViews) {
+    for (const route of config.extraViews.filter((r) => !r.redirect)) {
       expect(Array.isArray(route.meta?.entities), route.name).toBe(true)
     }
   })
