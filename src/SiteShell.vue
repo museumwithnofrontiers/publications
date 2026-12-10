@@ -12,7 +12,7 @@
 // (`PUBLICATIONS_FOOTER`), or `publications.footer`.
 import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { mwnfLinks, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
+import { mwnfLinks, siteLink, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
 import { chromeSource } from '@museumwnf/viewer-layout'
 import { categoriesOf, usePublications } from './composables/publications.js'
 import { useNamedText } from './composables/texts.js'
@@ -89,13 +89,13 @@ function submit() {
     <header class="mwnf-books-header">
       <div class="mwnf-books-header__main">
         <div class="mwnf-books-header__logo">
-          <a :href="portal"><img v-if="asset('legacy/logo-blue.png')" :src="asset('legacy/logo-blue.png')" alt=""></a>
+          <a :href="siteLink(portal)"><img v-if="asset('legacy/logo-blue.png')" :src="asset('legacy/logo-blue.png')" alt=""></a>
         </div>
         <div class="mwnf-books-header__links">
           <RouterLink class="mwnf-books-header__slogan" :to="{ name: 'home' }">{{ t('publications.header.title') }}</RouterLink>
           <nav class="mwnf-books-header__nav">
-            <a class="mwnf-books-header__item" :href="mwnfLinks.about" target="_blank">{{ t('publications.header.about') }}</a>
-            <a class="mwnf-books-header__item" :href="mwnfLinks.contact" target="_blank">{{ t('publications.header.contact') }}</a>
+            <a class="mwnf-books-header__item" :href="siteLink(mwnfLinks.about)" target="_blank">{{ t('publications.header.about') }}</a>
+            <a class="mwnf-books-header__item" :href="siteLink(mwnfLinks.contact)" target="_blank">{{ t('publications.header.contact') }}</a>
             <RouterLink class="mwnf-books-header__item" :to="{ name: 'home' }">{{ t('publications.header.home') }}</RouterLink>
             <button
               type="button"
@@ -154,11 +154,11 @@ function submit() {
         </div>
         <div v-for="column in footer.columns" :key="column.heading" class="mwnf-books-footer__column">
           <p class="mwnf-books-footer__heading">{{ text(column.heading) }}</p>
-          <a v-for="link in column.links" :key="link.label" class="mwnf-books-footer__link" :href="link.href">{{ text(link.label) }}</a>
+          <a v-for="link in column.links" :key="link.label" class="mwnf-books-footer__link" :href="siteLink(link.href)">{{ text(link.label) }}</a>
         </div>
       </div>
       <div class="mwnf-books-footer__bottom">
-        <a v-for="link in footer.bottom" :key="link.label" class="mwnf-books-footer__bottom-link" :href="link.href">{{ text(link.label) }}</a>
+        <a v-for="link in footer.bottom" :key="link.label" class="mwnf-books-footer__bottom-link" :href="siteLink(link.href)">{{ text(link.label) }}</a>
       </div>
     </footer>
   </div>
