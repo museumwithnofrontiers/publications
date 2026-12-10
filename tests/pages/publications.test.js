@@ -295,14 +295,15 @@ describe('publicationsConfig', () => {
   it('declares the routes the packages’ links assume, English only, on the site’s own shell', () => {
     const config = publicationsConfig({ datasetPackage: '@museumwnf/publications-data', origin: 'https://example.org/publications', siteName: 'MWNF Books' })
     expect(config.extraViews.map((r) => [r.name, r.path])).toEqual([
-      ['home', '/'], ['category', '/category/:category'], ['results', '/results'], ['publication', '/publication/:id/:language?'],
+      ['home', '/'], ['category', '/category/:category'], ['results', '/search/results'], ['publication', '/publication/:id/:language?'],
+      [undefined, '/results'],
     ])
     expect(config.languages).toEqual(['en'])
     expect(config.shell).toBe(PublicationsShell)
     expect(config.site.origin).toBe('https://example.org/publications')
     expect(config.site).not.toHaveProperty('legacyHost')
     expect(config.siteName).toBe('Fixture Museum')
-    for (const route of config.extraViews) expect(route.meta.entities).toEqual(PUBLICATION_ENTITIES)
+    for (const route of config.extraViews.filter((r) => !r.redirect)) expect(route.meta.entities).toEqual(PUBLICATION_ENTITIES)
   })
 
   it('declares the legacy host it replaces, for old addresses at the domain switch', () => {
