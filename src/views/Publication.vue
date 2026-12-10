@@ -24,7 +24,7 @@
 // the package does not carry (D-P4).
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { byId, isRtl, renderBlock, useI18n } from '@museumwnf/viewer-core'
+import { byId, isRtl, renderBlock, siteLink, useI18n } from '@museumwnf/viewer-core'
 import { usePublications } from '../composables/publications.js'
 import { useNamedText } from '../composables/texts.js'
 import { present } from '../rules.js'
@@ -129,10 +129,10 @@ function selectEdition(i) {
               {{ edition.binding }}<span v-if="present(edition.dimensions)"> ({{ edition.dimensions }})</span>
             </div>
             <div v-if="edition?.sample_url" class="mwnf-books-edition__pdf">
-              <a :href="edition.sample_url" target="_blank" rel="noopener">{{ label('publications.edition.lookInside') }}</a>
+              <a :href="siteLink(edition.sample_url)" target="_blank" rel="noopener">{{ label('publications.edition.lookInside') }}</a>
             </div>
             <div v-if="edition?.credits_url" class="mwnf-books-edition__pdf">
-              <a :href="edition.credits_url" target="_blank" rel="noopener">{{ label('publications.edition.credits') }}</a>
+              <a :href="siteLink(edition.credits_url)" target="_blank" rel="noopener">{{ label('publications.edition.credits') }}</a>
             </div>
           </div>
         </div>
@@ -160,7 +160,7 @@ function selectEdition(i) {
           </div>
           <div v-if="shopLinks(edition).length" class="mwnf-books-edition__get">
             {{ label('publications.edition.getItFrom') }}:
-            <div v-for="link in shopLinks(edition)" :key="link.url"><a :href="link.url">{{ link.label }}</a></div>
+            <div v-for="link in shopLinks(edition)" :key="link.url"><a :href="siteLink(link.url)">{{ link.label }}</a></div>
           </div>
           <div v-if="present(text.about)" class="mwnf-books-edition__about">
             <div class="mwnf-books-edition__about-header">{{ label('publications.edition.about') }}</div>
@@ -204,14 +204,14 @@ function selectEdition(i) {
             </div>
             <div v-if="shopLinks(row).length" class="mwnf-books-edition__get">
               {{ label('publications.edition.getItFrom') }}:
-              <div v-for="link in shopLinks(row)" :key="link.url"><a :href="link.url" @click.stop>{{ link.label }}</a></div>
+              <div v-for="link in shopLinks(row)" :key="link.url"><a :href="siteLink(link.url)" @click.stop>{{ link.label }}</a></div>
             </div>
             <div class="mwnf-books-editions__group">
               <div v-if="row.sample_url" class="mwnf-books-edition__pdf">
-                <a :href="row.sample_url" target="_blank" rel="noopener" @click.stop>{{ label('publications.edition.lookInside') }}</a>
+                <a :href="siteLink(row.sample_url)" target="_blank" rel="noopener" @click.stop>{{ label('publications.edition.lookInside') }}</a>
               </div>
               <div v-if="row.credits_url" class="mwnf-books-edition__pdf">
-                <a :href="row.credits_url" target="_blank" rel="noopener" @click.stop>{{ label('publications.edition.credits') }}</a>
+                <a :href="siteLink(row.credits_url)" target="_blank" rel="noopener" @click.stop>{{ label('publications.edition.credits') }}</a>
               </div>
             </div>
           </div>
